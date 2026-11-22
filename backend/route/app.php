@@ -32,6 +32,7 @@ Route::group('api', function () {
     Route::get('skills/categories', 'Skill/categories')->middleware(PermissionCheck::class, 'ai-skill:categories');
     Route::post('skills', 'Skill/save')->middleware(PermissionCheck::class, 'ai-skill:create');
     Route::post('skills/parse-zip', 'Skill/parseZip')->middleware(PermissionCheck::class, 'ai-skill:parse-zip');
+    Route::post('skills/discard-temp', 'Skill/discardTemp')->middleware(PermissionCheck::class, 'ai-skill:parse-zip');
     Route::put('skills/:id', 'Skill/update');
     Route::delete('skills/:id', 'Skill/delete');
     Route::post('skills/:id/status', 'Skill/setStatus');

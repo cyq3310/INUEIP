@@ -80,6 +80,25 @@ class SkillStorage
         return $skillId . '/' . self::PACKAGE_FILE;
     }
 
+    /**
+     * 丢弃未提交的暂存包（用户取消/关闭上传弹窗时调用，避免 _tmp 堆积垃圾）。
+     * 仅接受暂存区 _tmp/xxx.zip 路径，防止误删已归位包或路径注入；
+     * 文件已不存在（如已 commit）时视为成功，保证幂等。
+     */
+    public function discard(string $relativePath): bool
+    {
+        $temp = (string) (config('myconfig.trash.temp_dir') ?: '_tmp');
+        if (preg_match('#^' . preg_quote($temp, '#') . '/[\w\-.]+\.zip$#', $relativePath) !== 1) {
+            Log::warning('SkillStorage.discard 拒绝非暂存路径: ' . $relativePath);
+            return false;
+        }
+        $file = $this->absolute($relativePath);
+        if (!is_file($file)) {
+            return true;
+        }
+        return @unlink($file);
+    }
+
     /** 删除 Skill 后把整个 {id} 目录移入回收站（事务外调用），返回是否成功 */
     public function moveToTrash(int $skillId): bool
     {

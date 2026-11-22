@@ -361,6 +361,20 @@ class Skill extends BaseController
         return resp_ok($result, $result['valid'] ? '校验通过' : '校验未通过');
     }
 
+    /**
+     * 放弃未提交的暂存包：用户取消/关闭上传弹窗、或重新上传替换旧包时调用。
+     * 由 SkillStorage 校验路径仅落在 _tmp 内，已归位/不存在时幂等成功。
+     */
+    public function discardTemp()
+    {
+        $path = trim((string) $this->request->post('package_path', ''));
+        if ($path === '') {
+            return resp_ok([], '无需清理');
+        }
+        (new SkillStorage())->discard($path);
+        return resp_ok([], '已清理');
+    }
+
     /** 逐项校验压缩包结构并生成草稿 */
     private function inspectZip(string $file, string $originName): array
     {

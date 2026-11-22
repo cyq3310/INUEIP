@@ -5,6 +5,7 @@ import { CheckCircle2, Package, Plus, Trash2, UploadCloud, XCircle } from 'lucid
 import IconPicker from './IconPicker.vue'
 import LucideIcon from './LucideIcon.vue'
 import { skillApi } from '../api'
+import { useSkillMock } from '../config/runtime'
 import type { SkillCategory, SkillItem, SkillParam, SkillPayload, SkillZipParseResult } from '../types'
 
 const props = defineProps<{
@@ -66,6 +67,7 @@ watch(
     // 新建从压缩包上传起步；编辑态直接进表单（编辑态不提供换包页签）
     mode.value = isEdit.value ? 'form' : 'zip'
     zipResult.value = null
+    stagedPath.value = null
     const skill = props.skill
     Object.assign(
       form,
@@ -88,6 +90,25 @@ watch(
   },
 )
 
+// ---------- 暂存包清理 ----------
+
+/** 当前未提交的暂存包路径（真实接口为 _tmp/xxx.zip；mock 下为文件名，不清理） */
+const stagedPath = ref<string | null>(null)
+
+/** 丢弃未提交的暂存包；fire-and-forget，失败不打断用户操作 */
+const discardStaged = () => {
+  const path = stagedPath.value
+  stagedPath.value = null
+  if (!path || useSkillMock()) return
+  skillApi.discardTemp(path).catch(() => undefined)
+}
+
+// 取消 / 右上角关闭 / ESC 都会令弹窗关闭：关闭时清理尚未提交的暂存包。
+// 提交成功路径会先清空 stagedPath 再关闭，因此不会误删已归位的正式包。
+watch(visible, (open) => {
+  if (!open) discardStaged()
+})
+
 // ---------- 参数列表 ----------
 
 const addParam = () => form.params.push({ name: '', label: '', required: true })
@@ -101,12 +122,16 @@ const zipResult = ref<SkillZipParseResult | null>(null)
 const handleZip = (file: UploadFile) => {
   const raw = file.raw
   if (!raw) return
+  // 重新上传即换包：先丢弃上一次未提交的暂存包，避免 _tmp 残留
+  discardStaged()
   zipResult.value = null
   parsing.value = true
   skillApi
     .parseZip(raw)
     .then((res) => {
       zipResult.value = res.data
+      // 校验通过才有暂存路径；失败时后端已删除，不记录
+      stagedPath.value = res.data.valid ? (res.data.package_path ?? null) : null
       if (res.data.valid) {
         ElMessage.success('压缩包校验通过，请点击「编辑表单」继续')
       } else {
@@ -159,6 +184,8 @@ const submit = async (status: SkillItem['status']) => {
   action
     .then(() => {
       ElMessage.success(status === 1 ? '已保存并上架' : '已保存为草稿')
+      // 提交成功：暂存包已被后端归位到 {id}/package.zip，清空引用避免关闭时误清理
+      stagedPath.value = null
       visible.value = false
       emit('saved')
     })

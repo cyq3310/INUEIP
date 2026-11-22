@@ -156,6 +156,11 @@ export const skillApi = {
     form.append('file', file)
     return request.post('/skills/parse-zip', form) as Promise<{ data: SkillZipParseResult }>
   },
+  /** 放弃未提交的暂存包：取消/关闭弹窗或换包时调用，避免 _tmp 堆积垃圾 */
+  discardTemp: (packagePath: string): Promise<{ data: null }> =>
+    useSkillMock()
+      ? Promise.resolve({ data: null })
+      : (request.post('/skills/discard-temp', { package_path: packagePath }) as Promise<{ data: null }>),
 }
 
 // ---------- AI Skill 分类 ----------
