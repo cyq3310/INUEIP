@@ -55,14 +55,14 @@ class CreateRbacTables extends Migrator
 
         // 用户-角色关联表
         $this->table('user_role', array_merge($innodb, ['id' => false, 'primary_key' => ['user_id', 'role_id'], 'comment' => '用户角色关联表']))
-            ->addColumn('user_id', 'biginteger', ['signed' => false, 'comment' => '用户ID'])
-            ->addColumn('role_id', 'biginteger', ['signed' => false, 'comment' => '角色ID'])
+            ->addColumn('user_id', 'biginteger', ['signed' => false, 'null' => false, 'comment' => '用户ID'])
+            ->addColumn('role_id', 'biginteger', ['signed' => false, 'null' => false, 'comment' => '角色ID'])
             ->create();
 
         // 角色-权限关联表
         $this->table('role_permission', array_merge($innodb, ['id' => false, 'primary_key' => ['role_id', 'permission_id'], 'comment' => '角色权限关联表']))
-            ->addColumn('role_id', 'biginteger', ['signed' => false, 'comment' => '角色ID'])
-            ->addColumn('permission_id', 'biginteger', ['signed' => false, 'comment' => '权限ID'])
+            ->addColumn('role_id', 'biginteger', ['signed' => false, 'null' => false, 'comment' => '角色ID'])
+            ->addColumn('permission_id', 'biginteger', ['signed' => false, 'null' => false, 'comment' => '权限ID'])
             ->create();
     }
 
