@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Heart, Plus, RotateCw, Search } from 'lucide-vue-next'
+import { Heart, RotateCw, Search } from 'lucide-vue-next'
 import LucideIcon from '../../components/LucideIcon.vue'
 import SkillDetailDrawer from '../../components/SkillDetailDrawer.vue'
 import SkillFormDialog from '../../components/SkillFormDialog.vue'
@@ -91,15 +91,10 @@ onMounted(() => {
   fetchList()
 })
 
-// ---------- 新建 / 编辑 ----------
+// ---------- 编辑 ----------
 
 const dialogVisible = ref(false)
 const editing = ref<SkillItem | null>(null)
-
-const openCreate = () => {
-  editing.value = null
-  dialogVisible.value = true
-}
 
 const openEdit = (row: SkillItem) => {
   editing.value = row
@@ -175,9 +170,6 @@ const statCards = computed(() => [
         <el-tabs v-model="statusTab" class="section-tabs" @tab-change="resetPage">
           <el-tab-pane v-for="tab in TABS" :key="tab.value" :label="tab.label" :name="tab.value" />
         </el-tabs>
-        <el-button type="primary" @click="openCreate">
-          <Plus :size="15" class="mr-1" />新建 Skill
-        </el-button>
       </div>
 
       <div class="mb-4 flex flex-wrap items-center gap-3">

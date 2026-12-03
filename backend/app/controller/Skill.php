@@ -15,17 +15,19 @@ use think\exception\ValidateException;
 /**
  * AI Skill 平台（员工侧 + 管理侧共用）
  *
- * 可见范围规则：
- * - 已上架(status=1)全员可见
- * - 草稿/下架仅作者本人可见
- * - 拥有 ai-skill:manage-all 权限者可查看与操作全量
+ * 可见范围与操作规则：
+ * - 已上架(status=1)全员可见，草稿/下架仅作者本人可见
+ * - ai-skill:manage-all 控制后台入口、全量可见与他人 Skill 上下架
+ * - ai-skill:update / ai-skill:delete 控制跨作者编辑/删除；未勾选时仅可操作自己上传的 Skill
+ * - 创建、压缩包解析、点赞不设权限码，登录后默认可用
  *
  * 点赞：ai_skill_like(skill_id,user_id) 唯一，计数冗余在 ai_skill.like_count，事务内维护
  */
 class Skill extends BaseController
 {
-    /** 全量管理权限码（与前端后台菜单 ai-skill:manage-all 对齐） */
     private const MANAGE_PERM = 'ai-skill:manage-all';
+    private const UPDATE_PERM = 'ai-skill:update';
+    private const DELETE_PERM = 'ai-skill:delete';
 
     /** 压缩包限制（业务常量，不随环境变化，故不进 myconfig） */
     private const ZIP_MAX_SIZE    = 50 * 1024 * 1024; // 50MB
@@ -183,14 +185,14 @@ class Skill extends BaseController
         return resp_ok(['id' => (int) $skill->id], '保存成功');
     }
 
-    /** 编辑 Skill：仅作者本人或全量管理员 */
+    /** 编辑 Skill：仅作者本人或勾选了 ai-skill:update 的角色 */
     public function update(int $id)
     {
         $skill = AiSkillModel::find($id);
         if (!$skill) {
             return resp_fail('Skill 不存在或已被删除', 404);
         }
-        if (!$this->canOperate($skill)) {
+        if (!$this->canEdit($skill)) {
             return resp_fail('只能修改自己上传的 Skill', 403);
         }
 
@@ -215,14 +217,14 @@ class Skill extends BaseController
         return resp_ok([], '保存成功');
     }
 
-    /** 删除 Skill：仅作者本人或全量管理员；同时清理点赞记录 */
+    /** 删除 Skill：仅作者本人或勾选了 ai-skill:delete 的角色；同时清理点赞记录 */
     public function delete(int $id)
     {
         $skill = AiSkillModel::find($id);
         if (!$skill) {
             return resp_fail('Skill 不存在或已被删除', 404);
         }
-        if (!$this->canOperate($skill)) {
+        if (!$this->canDelete($skill)) {
             return resp_fail('只能删除自己上传的 Skill', 403);
         }
 
@@ -239,7 +241,7 @@ class Skill extends BaseController
         return resp_ok([], '删除成功');
     }
 
-    /** 上下架 / 存草稿：仅作者本人或全量管理员 */
+    /** 上下架 / 存草稿：仅作者本人或拥有 ai-skill:manage-all 的角色 */
     public function setStatus(int $id)
     {
         $skill = AiSkillModel::find($id);
@@ -599,15 +601,33 @@ class Skill extends BaseController
         return $result;
     }
 
-    /** 是否拥有全量管理权限 */
-    private function canManage(): bool
+    /** 是否拥有指定权限码（超管恒通过） */
+    private function hasPermission(string $code): bool
     {
         $profile = $this->request->userProfile ?? [];
         return !empty($profile['isSuperAdmin'])
-            || in_array(self::MANAGE_PERM, $profile['permissions'] ?? [], true);
+            || in_array($code, $profile['permissions'] ?? [], true);
     }
 
-    /** 是否可操作（作者本人或全量管理员） */
+    /** 是否拥有后台全量管理入口 */
+    private function canManage(): bool
+    {
+        return $this->hasPermission(self::MANAGE_PERM);
+    }
+
+    /** 是否可编辑：作者本人，或勾选了跨作者编辑权限 */
+    private function canEdit(AiSkillModel $skill): bool
+    {
+        return (int) $skill->owner_id === (int) $this->request->userId || $this->hasPermission(self::UPDATE_PERM);
+    }
+
+    /** 是否可删除：作者本人，或勾选了跨作者删除权限 */
+    private function canDelete(AiSkillModel $skill): bool
+    {
+        return (int) $skill->owner_id === (int) $this->request->userId || $this->hasPermission(self::DELETE_PERM);
+    }
+
+    /** 是否可上下架：作者本人，或拥有后台全量管理入口 */
     private function canOperate(AiSkillModel $skill): bool
     {
         return (int) $skill->owner_id === (int) $this->request->userId || $this->canManage();

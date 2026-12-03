@@ -21,7 +21,7 @@
 └── /skills/my            我的 Skill：上传者自助管理
 
 后台（AdminLayout，需后台权限）
-├── /admin/ai-skills              全量管理：跨作者管控（perm: ai-skill:manage-all）
+├── /admin/ai-skills              全量管理入口（perm: ai-skill:manage-all；跨作者编辑/删除另受权限码控制）
 └── /admin/ai-skill-categories    分类管理：维护双维分类（perm: ai-skill:category）
 ```
 
@@ -35,19 +35,21 @@
 | 浏览广场已上架 Skill | ✅ | ✅ | ✅ |
 | 查看 Skill 详情与提示词正文 | ✅ | ✅ | ✅ |
 | 上传 Skill（表单 / zip） | ✅ | ✅ | ✅ |
+| 列表 / 统计 / 分类查询 / 压缩包解析 / 点赞 | ✅ | ✅ | ✅ |
 | 编辑 / 上下架 / 删除自己的 Skill | — | ✅ | ✅ |
-| 编辑 / 上下架 / 删除他人的 Skill | — | — | ✅ |
+| 编辑他人的 Skill | — | — | ✅（需 `ai-skill:update`） |
+| 删除他人的 Skill | — | — | ✅（需 `ai-skill:delete`） |
+| 上下架他人的 Skill | — | — | ✅（需 `ai-skill:manage-all`） |
 | 维护职能与类型分类 | — | — | ✅（需 `ai-skill:category`） |
 | 进入后台全量管理页 | — | — | ✅（需 `ai-skill:manage-all`） |
 
 **权限码约定**（与现有 `system:*` 体系一致）：
 
-- `ai-skill:manage-all`：后台「AI Skill 管理」菜单与页面
+- `ai-skill:manage-all`：后台「AI Skill 管理」菜单入口、全量可见范围与他人 Skill 上下架
+- `ai-skill:update`：勾选后可编辑他人 Skill；未勾选时仅可编辑自己上传的 Skill
+- `ai-skill:delete`：勾选后可删除他人 Skill；未勾选时仅可删除自己上传的 Skill
 - `ai-skill:category`：后台「Skill 分类」菜单与页面
-- 员工侧上传与自管理**不设权限码**，登录后即可使用
-
-> ⚠️ **待补**：后端权限树 seed 中尚未包含 `ai-skill:*` 两个权限码。原型期仅超管（`isSuperAdmin`）可见这两个菜单，
-> 正式启用前需在 `inue_permission` 表中补充并分配给对应角色。
+- 列表、统计、分类查询、创建、压缩包解析、点赞为登录用户默认能力，**不设权限码**，也不出现在权限菜单中
 
 ## 4. 分类体系（职能 × 类型）
 

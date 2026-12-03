@@ -13,7 +13,7 @@ class Permission extends BaseController
      * 顺序即页签顺序。归属判定见 .codebuddy/rules/权限平台分组规范.md：
      * 仅保留在 EIP 代码库内开发、且仍由 EIP 管理授权的平台。
      * 知识库权限已移交 InuWiki 自建权限系统，故不再注册 kb 页签；
-     * 权限行统一按 PermissionModel::retiredIds() 排除（兼容 platform 未校正的存量库）。
+     * 权限行统一按 PermissionModel::retiredIds() 排除（含已移交 WIKI 与 AI Skill 默认能力）。
      */
     private const PLATFORMS = [
         'eip' => 'EIP 平台',

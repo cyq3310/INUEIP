@@ -10,7 +10,7 @@ use think\facade\Db;
 
 class Role extends BaseController
 {
-    /** 已移交 InuWiki 的权限 id：EIP 侧不再展示、分配、复制（判定统一在模型） */
+    /** 不再展示、分配、复制的权限 id（已移交 InuWiki + AI Skill 默认能力，判定统一在模型） */
     private function retiredPermissionIds(): array
     {
         return Permission::retiredIds();

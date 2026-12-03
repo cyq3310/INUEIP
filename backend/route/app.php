@@ -25,18 +25,19 @@ Route::group('api', function () {
     Route::get('portal/theme', 'Portal/theme');
 
     // AI Skill 平台：广场 / 我的 Skill / 后台全量管理共用同一组接口，
-    // 可见范围与操作权限由 Skill 控制器按「作者本人 + ai-skill:manage-all」判定
-    // 列表(index)对全体登录用户开放；其余接口按权限码控制，员工自助类权限已预授予普通用户角色
+    // 列表可见范围由 Skill 控制器按「作者本人 + ai-skill:manage-all」判定，
+    // 跨作者编辑/删除分别由 ai-skill:update / ai-skill:delete 控制。
+    // 列表、统计、分类查询、创建、压缩包解析、点赞均为登录用户默认能力，不绑定权限码。
     Route::get('skills', 'Skill/index');
-    Route::get('skills/stats', 'Skill/stats')->middleware(PermissionCheck::class, 'ai-skill:stats');
-    Route::get('skills/categories', 'Skill/categories')->middleware(PermissionCheck::class, 'ai-skill:categories');
-    Route::post('skills', 'Skill/save')->middleware(PermissionCheck::class, 'ai-skill:create');
-    Route::post('skills/parse-zip', 'Skill/parseZip')->middleware(PermissionCheck::class, 'ai-skill:parse-zip');
-    Route::post('skills/discard-temp', 'Skill/discardTemp')->middleware(PermissionCheck::class, 'ai-skill:parse-zip');
+    Route::get('skills/stats', 'Skill/stats');
+    Route::get('skills/categories', 'Skill/categories');
+    Route::post('skills', 'Skill/save');
+    Route::post('skills/parse-zip', 'Skill/parseZip');
+    Route::post('skills/discard-temp', 'Skill/discardTemp');
     Route::put('skills/:id', 'Skill/update');
     Route::delete('skills/:id', 'Skill/delete');
     Route::post('skills/:id/status', 'Skill/setStatus');
-    Route::post('skills/:id/like', 'Skill/like')->middleware(PermissionCheck::class, 'ai-skill:like');
+    Route::post('skills/:id/like', 'Skill/like');
 
     // 后台管理（接口级权限校验）
     Route::group('admin', function () {

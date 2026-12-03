@@ -16,6 +16,23 @@
 
 ---
 
+## [未发布] 2026-12-03
+
+### 变更内容
+- 修复：普通角色访问「AI Skill 广场 / 我的 Skill」不再因 `ai-skill:stats` / `ai-skill:categories` 权限被拦截
+- 优化：AI SKILL 权限中「编辑」「删除」改为跨作者操作开关；未勾选时仅能操作自己上传的 Skill
+- 优化：列表、统计、分类查询、创建、压缩包解析、点赞改为登录用户默认能力；后台 AISKILL 管理页移除「新建 Skill」入口
+- 优化：分配权限菜单按权限码隐藏上述默认能力选项，存量库未执行迁移时同样不显示
+
+### 数据库结构
+- 有：新增迁移 `20261203000100_remove_ai_skill_self_service_permissions.php`，删除 `ai-skill:create` / `parse-zip` / `like` / `stats` / `categories` 权限点及角色关联
+
+### 升级注意事项
+- 执行 `php think migrate:run`，前端重新构建并分发 `dist`，后端 reload PHP-FPM（OPcache）
+- 需要跨作者编辑/删除的角色，重新分配权限时勾选「Skill 编辑」「Skill 删除」
+
+---
+
 ## [未发布] 2026-11-16
 
 ### 变更内容
